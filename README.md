@@ -123,3 +123,34 @@ mvn test -Dtest=ExplorerTest 2>&1 | tee results/checker-bug.txt
 **Хэсэг B яагаад алдсан бэ:** Яг энэ шилжилтийг (№8, `ready_turnCrank_lastGumball_goesSoldOut`) B-д тестэлсэн — бэлтгэл нь мөн `new GumballMachine(1)` + `insertCoin`, дараа нь `turnCrank`. Гэвч тест зөвхөн очих төлөв (`SOLD_OUT`), буцаах утга, үлдэгдэл (0), dispensed (1)-ийг шалгасан бөгөөд `hasCoin`-ийг assert хийгээгүй. Шилжилтийн хамралт нь "шилжилт ажилласан уу" гэдгийг л шаарддаг тул тестэд бичээгүй талбарын алдааг барихгүй; харин checker нь шилжилт бүрийн дараа *бүх* инвариантыг шалгадаг тул шууд олсон.
 
 ---
+
+## Хэсэг D: Алдааг засах ба дахин баталгаажуулах
+
+### D1 — Регресс тест (засахаас өмнө улаан)
+
+Сөрөг жишээнээс харахад `turnCrank()` нь сүүлийн бохийг зарж `SOLD_OUT` руу шилжихдээ `hasCoin`-ийг цэвэрлэхээ **мартсан** (`hasCoin = false` зөвхөн `gumballs > 0` салаанд байна). Засахаасаа өмнө сөрөг жишээг энгийн JUnit тест болгон нэмсэн:
+
+```java
+@Test
+void regression_lastGumballSold_coinIsCleared() {
+    GumballMachine m = new GumballMachine(1);
+    assertTrue(m.insertCoin());
+    assertTrue(m.turnCrank());
+    assertEquals(State.SOLD_OUT, m.getState());
+    assertEquals(0, m.getGumballs());
+    assertFalse(m.hasCoin(), "SOLD_OUT төлөвт зоос үлдэх ёсгүй (I3)");
+}
+```
+
+```bash
+mvn test -Dtest=GumballMachineTest 2>&1 | tee results/mvn-test-regression-red.txt
+```
+
+`results/mvn-test-regression-red.txt`:
+
+```
+[ERROR]   GumballMachineTest.regression_lastGumballSold_coinIsCleared:194 SOLD_OUT төлөвт зоос үлдэх ёсгүй (I3) ==> expected: <false> but was: <true>
+[ERROR] Tests run: 17, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+```
+
