@@ -1,0 +1,16 @@
+### Starter (алдаатай) код дээр
+total=4095
+I4 READY=>gumballs>0: 0 зөрчил
+I5 SOLD_OUT=>!hasCoin: 133 зөрчил
+I6 IDLE=>gumballs>0&&!hasCoin: 63 зөрчил
+I7 dispensed>=0: 0 зөрчил
+I8 gumballs+dispensed==init+refills: 0 зөрчил
+I12 !(hasCoin&&gumballs==0): 133 зөрчил
+### D2 (зассан) код дээр
+total=4095
+I4 READY=>gumballs>0: 0 зөрчил
+I5 SOLD_OUT=>!hasCoin: 0 зөрчил
+I6 IDLE=>gumballs>0&&!hasCoin: 0 зөрчил
+I7 dispensed>=0: 0 зөрчил
+I8 gumballs+dispensed==init+refills: 0 зөрчил
+I12 !(hasCoin&&gumballs==0): 0 зөрчил
