@@ -50,3 +50,43 @@ stateDiagram-v2
 `refill(n)` [n <= 0] нь аль ч төлөвт өөрчлөлтгүй, `false` буцаана (хүснэгтэд тусдаа мөрөөр тэмдэглэсэн).
 
 ---
+
+## Хэсэг B: Шилжилтийн 100% хамралттай тестүүд
+
+`src/test/java/mn/edu/must/sqat/GumballMachineTest.java` — шилжилт бүрд нэг тест.
+
+| № | Эх төлөв | Event | Guard | Очих төлөв | Тестийн нэр |
+|---|---|---|---|---|---|
+| S1 | [*] | `new GumballMachine(n)` | n > 0 | IDLE | `init_positiveGumballs_startsIdle` |
+| S2 | [*] | `new GumballMachine(n)` | n == 0 | SOLD_OUT | `init_zeroGumballs_startsSoldOut` |
+| 1 | IDLE | `insertCoin` | — | READY | `idle_insertCoin_goesReady` |
+| 2 | IDLE | `ejectCoin` | — | IDLE (false) | `idle_ejectCoin_ignored` |
+| 3 | IDLE | `turnCrank` | — | IDLE (false) | `idle_turnCrank_ignored` |
+| 4 | IDLE | `refill(n)` | n > 0 | IDLE | `idle_refill_staysIdle` |
+| 5 | READY | `insertCoin` | — | READY (false) | `ready_insertCoin_ignored` |
+| 6 | READY | `ejectCoin` | — | IDLE | `ready_ejectCoin_goesIdle` |
+| 7 | READY | `turnCrank` | gumballs > 1 | IDLE | `ready_turnCrank_moreThanOne_goesIdle` |
+| 8 | READY | `turnCrank` | gumballs == 1 | SOLD_OUT | `ready_turnCrank_lastGumball_goesSoldOut` |
+| 9 | READY | `refill(n)` | n > 0 | READY | `ready_refill_staysReady` |
+| 10 | SOLD_OUT | `insertCoin` | — | SOLD_OUT (false) | `soldOut_insertCoin_rejected` |
+| 11 | SOLD_OUT | `ejectCoin` | — | SOLD_OUT (false) | `soldOut_ejectCoin_ignored` |
+| 12 | SOLD_OUT | `turnCrank` | — | SOLD_OUT (false) | `soldOut_turnCrank_ignored` |
+| 13 | SOLD_OUT | `refill(n)` | n > 0 | IDLE | `soldOut_refill_goesIdle` |
+| — | дурын | `refill(n)` | n <= 0 | өөрчлөлтгүй (false) | `anyState_refillNonPositive_ignored` |
+
+Тест бүр: тухайн төлөвт хүргэх богино бэлтгэл (`idle()`, `ready()`, `soldOut()`) → event → очих төлөв, буцаах утга, үлдэгдэл/dispensed-ийг assert хийнэ.
+
+```bash
+mvn clean test 2>&1 | tee results/mvn-test-B.txt
+```
+
+`results/mvn-test-B.txt`:
+
+```
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+```
+
+**Тэмдэглэл — юу батлав, юу батлаж чадсангүй:** 16 тест бүгд ногоон гарсан нь загварын 13 шилжилт + эхлэлийн 2 бүгд дор хаяж нэг удаа ажиллаж, тестэд шалгасан талбарууд (төлөв, буцаах утга, үлдэгдэл, dispensed) спецификацитай таарч байгааг батална. Гэхдээ шилжилт бүрийг *нэг* бэлтгэлээс, *нэг* удаа шалгадаг тул шилжилтүүдийн дараалал (жишээ нь сүүлийн бохь зарсны дараа юу болох) болон тестэд assert хийгээгүй талбарууд (`turnCrank`-ийн тестүүдэд `hasCoin`) зөв эсэхийг батлахгүй. Өөрөөр хэлбэл "бүх шилжилт хамрагдсан" нь "инвариант ямар ч дараалалд хадгалагдана" гэсэн үг биш.
+
+---
